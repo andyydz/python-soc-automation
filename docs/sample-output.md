@@ -280,7 +280,7 @@ Notes:
 - `status` can be `"complete"`, `"partial"`, or `"unavailable"`. This example assumes all enrichment components succeeded.
 - `data_quality.status` is `"passed"` or `"issues_found"`. This example assumes the sample satisfies the data-quality checks. Any issues would appear in `enrichment.data_quality.signals`, not in `processing.warnings`.
 - `rule_metadata` is `null` because there is no matching local rule metadata entry for rule `5710`.
-- **The MITRE ATT&CK dataset currently has no verified rule mappings.** Technique and tactic lists are empty and `mapping_source` is `null`. No mappings are invented.
+- **Rule `5710` has no verified mapping in the local MITRE ATT&CK dataset.** Currently, the local dataset covers 10 custom SENTINEL rules (7 Windows Sysmon + 3 Linux FIM); unmapped rules return empty technique and tactic lists with `mapping_source: null`. No mappings are invented.
 - Severity context uses engine-defined ranges (0 Ignored, 1 to 4 Low, 5 to 7 Medium, 8 to 11 High, 12 to 15 Critical). These are not official Wazuh severity categories.
 - `provenance.methods` lists the implemented enrichment methods. `provenance.sources` is empty here because no local dataset source was recorded for this example, since rule `5710` has no matching metadata or MITRE entry.
 - `enrichment_engine_version` and `processed_at` are illustrative placeholders. In real output, `processed_at` is the time of the run.

@@ -234,6 +234,8 @@ The package is configured in `pyproject.toml` and supports editable installation
 | `--triage` | Enable the batch triage workflow |
 | `--min-level` | Minimum severity level for triage; default `8` |
 | `--report-format` | Triage report format: `markdown` or `json`; default `markdown` |
+| `-v`, `--verbose` | Enable operational `INFO` logging |
+| `--debug` | Enable diagnostic `DEBUG` logging |
 
 Behavior:
 
