@@ -2,6 +2,8 @@
 
 A standalone Python tool for **file-based processing, enrichment, triage, and reporting** of exported Wazuh alert files.
 
+[![Tests](https://github.com/andyydz/python-soc-automation/actions/workflows/tests.yml/badge.svg)](https://github.com/andyydz/python-soc-automation/actions/workflows/tests.yml)
+
 > Student project. It works on exported alert files only. There is no live Wazuh connection.
 
 ## Overview
@@ -92,7 +94,7 @@ docs/Readme.md
 
 ## Tests
 
-The `tests/` directory contains **16 `test_*.py` modules** with **158 top-level `def test_` functions** (**199 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
+The `tests/` directory contains **16 `test_*.py` modules** with **160 top-level `def test_` functions** (**201 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
 
 ## Documentation
 
