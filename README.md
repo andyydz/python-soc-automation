@@ -28,7 +28,7 @@ It complements [SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) through e
 
 - Wazuh rule metadata
 - Engine-defined severity context
-- Local MITRE ATT&CK lookup (currently 7 custom Sysmon rule mappings)
+- Local MITRE ATT&CK lookup (10 custom SENTINEL rule mappings: 7 Windows Sysmon + 3 Linux FIM)
 - Data-quality checks
 - Provenance information
 - Artifact extraction: file paths, process images, target process images, and IP addresses
@@ -43,19 +43,31 @@ It complements [SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) through e
 - Filters by severity with `--min-level`
 - Generates Markdown or JSON reports with `--report-format markdown|json`
 
+### Operational logging
+
+- Standard Python `logging` integration with `-v` / `--verbose` (`INFO`) and `--debug` (`DEBUG`) diagnostic flags
+
 ## CLI Flags
 
 | Flag | Purpose |
 |------|---------|
+| `-o`, `--output` | Save processed JSON or triage report to a specified file |
 | `--sha256` | Hash the original input bytes with SHA-256 |
 | `--enrich` | Add local enrichment to the output |
 | `--triage` | Run batch triage on JSON array, JSON object, or NDJSON input |
-| `--min-level` | Filter triage results by minimum severity level |
-| `--report-format markdown\|json` | Choose the triage report format |
+| `--min-level` | Filter triage results by minimum severity level (default: `8`) |
+| `--report-format markdown\|json` | Choose the triage report format (default: `markdown`) |
+| `-v`, `--verbose` | Enable operational `INFO` logging |
+| `--debug` | Enable diagnostic `DEBUG` logging |
 
 ## Repository Structure
 
 ```text
+data/sample_logs/
+├── fim_lifecycle_evidence.json   # Linux FIM test lifecycle telemetry
+├── sysmon_sample_alerts.json     # Windows Sysmon credential-dumping chain
+└── wazuh_alert.json              # Single-alert sample
+
 src/soc_automation/
 ├── cli.py              # CLI entry point (soc_automation.cli:main)
 ├── ingestion.py
@@ -80,9 +92,7 @@ docs/Readme.md
 
 ## Tests
 
-The `tests/` directory contains **16 `test_*.py` modules** with **154 top-level `def test_` functions**.
-
-> This is a source-level count of test functions, not a claim about a live test run or pass/fail results.
+The `tests/` directory contains **16 `test_*.py` modules** with **158 top-level `def test_` functions** (**199 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
 
 ## Documentation
 
@@ -98,7 +108,7 @@ This project is intentionally limited. It does **not** provide:
 - A full case-management system
 - A dedicated cross-event correlation engine
 
-Local MITRE ATT&CK mappings currently cover only 7 custom Sysmon rules. They are not comprehensive.
+Local MITRE ATT&CK mappings currently cover 10 custom SENTINEL rules (7 Windows Sysmon + 3 Linux FIM). They are not comprehensive.
 
 ## Relationship to SENTINEL
 

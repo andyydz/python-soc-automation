@@ -1,0 +1,93 @@
+[
+  {
+    "timestamp": "2026-11-21T12:39:48.344+0530",
+    "rule": {
+      "id": "100110",
+      "level": 12,
+      "description": "SENTINEL Sysmon: Suspicious shell spawned by svchost.exe"
+    },
+    "agent": {
+      "id": "003",
+      "name": "SENTINEL-WIN01"
+    },
+    "data": {
+      "win": {
+        "system": {
+          "systemTime": "2026-11-21T07:09:40.1000000Z"
+        },
+        "eventdata": {
+          "image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-21T12:42:10.000+0530",
+    "rule": {
+      "id": "100130",
+      "level": 14,
+      "description": "SENTINEL Sysmon: LSASS access by scripting or LOLBin process"
+    },
+    "agent": {
+      "id": "003",
+      "name": "SENTINEL-WIN01"
+    },
+    "data": {
+      "win": {
+        "system": {
+          "systemTime": "2026-11-21T07:12:05.0000000Z"
+        },
+        "eventdata": {
+          "sourceImage": "C:\\Windows\\System32\\rundll32.exe",
+          "targetImage": "C:\\Windows\\System32\\lsass.exe"
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-21T12:44:05.120+0530",
+    "rule": {
+      "id": "100112",
+      "level": 13,
+      "description": "SENTINEL Sysmon: Memory dump via rundll32 comsvcs.dll MiniDump"
+    },
+    "agent": {
+      "id": "003",
+      "name": "SENTINEL-WIN01"
+    },
+    "data": {
+      "win": {
+        "system": {
+          "systemTime": "2026-11-21T07:14:00.0000000Z"
+        },
+        "eventdata": {
+          "image": "C:\\Windows\\System32\\rundll32.exe",
+          "commandLine": "rundll32.exe comsvcs.dll, MiniDump 640 lsass.dmp full"
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-21T12:46:33.672+0530",
+    "rule": {
+      "id": "100140",
+      "level": 10,
+      "description": "SENTINEL Sysmon: Dump file created by rundll32.exe"
+    },
+    "agent": {
+      "id": "003",
+      "name": "SENTINEL-WIN01"
+    },
+    "data": {
+      "win": {
+        "system": {
+          "systemTime": "2026-11-21T07:16:30.0000000Z"
+        },
+        "eventdata": {
+          "image": "C:\\Windows\\System32\\rundll32.exe",
+          "targetFilename": "C:\\Windows\\Temp\\lsass.dmp"
+        }
+      }
+    }
+  }
+]

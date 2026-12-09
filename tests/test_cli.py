@@ -536,3 +536,38 @@ def test_cli_debug_logging(monkeypatch, caplog, sample_alert_file):
         )
     assert exit_code == 0
     assert any("Integrity hashing requested (SHA-256)" in r.message for r in caplog.records)
+
+
+def test_cli_sysmon_sample_triage_and_enrichment(monkeypatch, capsys):
+    """Verify end-to-end CLI triage, enrichment, and SHA-256 on Windows Sysmon sample logs."""
+    from pathlib import Path
+
+    sample_path = (
+        Path(__file__).resolve().parents[1]
+        / "data"
+        / "sample_logs"
+        / "sysmon_sample_alerts.json"
+    )
+    exit_code = run_cli(
+        monkeypatch,
+        [
+            str(sample_path),
+            "--triage",
+            "--enrich",
+            "--sha256",
+            "--min-level",
+            "10",
+            "--report-format",
+            "json",
+        ],
+    )
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    report = json.loads(captured.out)
+    assert report["total_alerts"] == 4
+    assert report["unique_rules"] == 4
+    assert "source_sha256" in report
+    assert len(report["enrichments"]) == 4
+    assert all(e["status"] == "complete" for e in report["enrichments"])
+    assert "C:\\Windows\\Temp\\lsass.dmp" in report["artifacts"]["file_paths"]
+    assert "C:\\Windows\\System32\\lsass.exe" in report["artifacts"]["target_process_images"]
