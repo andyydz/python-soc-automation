@@ -427,3 +427,28 @@ def test_enrich_alert_includes_offline_artifacts(monkeypatch):
         "offline_alert_artifact_extraction"
         in result["enrichment"]["provenance"]["methods"]
     )
+
+
+def test_enrich_sentinel_linux_fim_rules_complete():
+    """Verify repository datasets enrich SENTINEL Linux FIM rules 100002-100004 to complete."""
+    from soc_automation.enrichment.engine import enrich_alert
+
+    expected = {
+        "100002": ("T1565.001", "Impact"),
+        "100003": ("T1105", "Command and Control"),
+        "100004": ("T1070.004", "Defense Evasion"),
+    }
+    for rule_id, (technique, tactic) in expected.items():
+        result = enrich_alert({
+            "alert": {
+                "rule_id": rule_id,
+                "severity": 8,
+                "agent_name": "sentinel-linux01",
+                "description": "SENTINEL FIM rule test",
+            }
+        })
+        enrichment = result["enrichment"]
+        assert enrichment["status"] == "complete"
+        assert enrichment["severity_context"]["severity_label"] == "High"
+        assert technique in enrichment["mitre_attack"]["techniques"]
+        assert tactic in enrichment["mitre_attack"]["tactics"]

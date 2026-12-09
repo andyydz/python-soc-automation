@@ -72,6 +72,33 @@
                 "Credential Access"
             ],
             "source": "SENTINEL Sysmon Replay Rules"
+        },
+        "100002": {
+            "techniques": [
+                "T1565.001"
+            ],
+            "tactics": [
+                "Impact"
+            ],
+            "source": "SENTINEL Linux FIM Rules"
+        },
+        "100003": {
+            "techniques": [
+                "T1105"
+            ],
+            "tactics": [
+                "Command and Control"
+            ],
+            "source": "SENTINEL Linux FIM Rules"
+        },
+        "100004": {
+            "techniques": [
+                "T1070.004"
+            ],
+            "tactics": [
+                "Defense Evasion"
+            ],
+            "source": "SENTINEL Linux FIM Rules"
         }
     }
 }

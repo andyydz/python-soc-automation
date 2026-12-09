@@ -222,6 +222,60 @@
           "T1003.001"
         ]
       }
+    },
+    "100002": {
+      "rule_id": "100002",
+      "level": 8,
+      "description": "SENTINEL: File integrity modification detected in monitored home directory.",
+      "category": "ossec",
+      "decoded_as": "syscheck_integrity_changed",
+      "groups": [
+        "local",
+        "syscheck",
+        "sentinel_fim",
+        "fim_modify"
+      ],
+      "mitre": {
+        "techniques": [
+          "T1565.001"
+        ]
+      }
+    },
+    "100003": {
+      "rule_id": "100003",
+      "level": 8,
+      "description": "SENTINEL: New file created in monitored home directory.",
+      "category": "ossec",
+      "decoded_as": "syscheck_new_entry",
+      "groups": [
+        "local",
+        "syscheck",
+        "sentinel_fim",
+        "fim_create"
+      ],
+      "mitre": {
+        "techniques": [
+          "T1105"
+        ]
+      }
+    },
+    "100004": {
+      "rule_id": "100004",
+      "level": 8,
+      "description": "SENTINEL: File deleted from monitored home directory.",
+      "category": "ossec",
+      "decoded_as": "syscheck_deleted",
+      "groups": [
+        "local",
+        "syscheck",
+        "sentinel_fim",
+        "fim_delete"
+      ],
+      "mitre": {
+        "techniques": [
+          "T1070.004"
+        ]
+      }
     }
   }
 }
