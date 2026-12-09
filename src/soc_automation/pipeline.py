@@ -98,9 +98,14 @@ def process_wazuh_alert(
         result = enriched_result
 
     # 10. Build investigation-ready output
+    raw_agent = alert.get("agent") if isinstance(alert.get("agent"), dict) else {}
+    raw_agent_id = raw_agent.get("id")
+    raw_agent_ip = raw_agent.get("ip")
     investigation_input = {
         **result["alert"],
         "agent_name": result["alert"]["agent"],
+        "agent_id": raw_agent_id.strip() if isinstance(raw_agent_id, str) and raw_agent_id.strip() else None,
+        "agent_ip": raw_agent_ip.strip() if isinstance(raw_agent_ip, str) and raw_agent_ip.strip() else None,
     }
 
     result["investigation"] = build_investigation(

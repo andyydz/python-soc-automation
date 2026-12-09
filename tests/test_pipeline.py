@@ -271,3 +271,24 @@ def test_investigation_uses_enrichment_data():
         investigation["detection_details"]["mitre_techniques"],
         list,
     )
+
+def test_process_wazuh_alert_populates_affected_asset_id_and_ip():
+    """Verify agent.id and agent.ip surface into investigation.affected_asset."""
+    alert = {
+        "timestamp": "2026-12-09T21:51:47.510+0530",
+        "rule": {
+            "id": "100003",
+            "level": 8,
+            "description": "SENTINEL: New file created in monitored home directory.",
+        },
+        "agent": {
+            "id": "002",
+            "name": "sentinel-linux01",
+            "ip": "10.10.10.40",
+        },
+    }
+    result = process_wazuh_alert(alert, include_enrichment=True)
+    affected = result["investigation"]["affected_asset"]
+    assert affected["agent_name"] == "sentinel-linux01"
+    assert affected["asset_identifier"] == "002"
+    assert affected["ip_address"] == "10.10.10.40"

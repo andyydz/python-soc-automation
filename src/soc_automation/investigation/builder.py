@@ -97,6 +97,10 @@ def build_investigation(
     severity = alert.get("severity")
     description = alert.get("description")
     agent_name = alert.get("agent_name") or alert.get("agent")
+    raw_agent_id = alert.get("agent_id")
+    agent_id = raw_agent_id.strip() if isinstance(raw_agent_id, str) and raw_agent_id.strip() else None
+    raw_agent_ip = alert.get("agent_ip")
+    agent_ip = raw_agent_ip.strip() if isinstance(raw_agent_ip, str) and raw_agent_ip.strip() else None
 
     # 6. Validate enrichment lists
     groups = _validate_string_list(
@@ -123,11 +127,14 @@ def build_investigation(
 
         "affected_asset": {
             "agent_name": agent_name,
-            "asset_identifier": None,
+            "asset_identifier": agent_id,
             "ip_address": (
-                artifacts["ip_addresses"][0]
-                if artifacts["ip_addresses"]
-                else None
+                agent_ip
+                or (
+                    artifacts["ip_addresses"][0]
+                    if artifacts["ip_addresses"]
+                    else None
+                )
             ),
         },
 
