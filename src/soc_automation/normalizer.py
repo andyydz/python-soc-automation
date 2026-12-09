@@ -33,8 +33,14 @@ def normalize_timestamp(timestamp_original: str | None) -> dict[str, Any]:
             ],
         }
 
+    iso_input = (
+        f"{timestamp_original[:-1]}+00:00"
+        if timestamp_original.endswith(("Z", "z"))
+        else timestamp_original
+    )
+
     try:
-        parsed_timestamp = datetime.fromisoformat(timestamp_original)
+        parsed_timestamp = datetime.fromisoformat(iso_input)
     except ValueError:
         return {
             "timestamp_utc": None,
