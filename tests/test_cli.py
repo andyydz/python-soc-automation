@@ -512,3 +512,27 @@ def test_cli_triage_sysmon_process_and_malformed_records(
     assert "C:\\Windows\\System32\\rundll32.exe" in captured_md.out
     assert "C:\\Windows\\System32\\lsass.exe" in captured_md.out
     assert "2026-11-21 01:40:00.123" in captured_md.out
+
+
+def test_cli_verbose_logging(monkeypatch, caplog, sample_alert_file):
+    """Verify that --verbose enables INFO-level operational logs."""
+    import logging
+    with caplog.at_level(logging.INFO):
+        exit_code = run_cli(
+            monkeypatch,
+            [str(sample_alert_file), "--verbose"],
+        )
+    assert exit_code == 0
+    assert any("Target alert file:" in r.message for r in caplog.records)
+
+
+def test_cli_debug_logging(monkeypatch, caplog, sample_alert_file):
+    """Verify that --debug enables DEBUG-level operational logs."""
+    import logging
+    with caplog.at_level(logging.DEBUG):
+        exit_code = run_cli(
+            monkeypatch,
+            [str(sample_alert_file), "--debug", "--sha256"],
+        )
+    assert exit_code == 0
+    assert any("Integrity hashing requested (SHA-256)" in r.message for r in caplog.records)

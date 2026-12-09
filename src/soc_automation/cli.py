@@ -1,5 +1,6 @@
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 
@@ -8,6 +9,27 @@ from soc_automation.ingestion import ingest_wazuh_alert_file
 from soc_automation.integrity import calculate_sha256
 from soc_automation.triage import filter_by_severity, generate_summary_report
 
+logger = logging.getLogger("soc_automation.cli")
+
+
+def setup_logging(verbose: bool = False, debug: bool = False) -> None:
+    """Configure structured operational logging for the engine session."""
+    if debug:
+        level = logging.DEBUG
+    elif verbose:
+        level = logging.INFO
+    else:
+        level = logging.WARNING
+
+    root_logger = logging.getLogger()
+    if not root_logger.handlers:
+        logging.basicConfig(
+            level=level,
+            format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+            datefmt="%Y-%m-%dT%H:%M:%SZ",
+        )
+    logging.getLogger("soc_automation").setLevel(level)
+
 
 def main() -> int:
     """
@@ -15,7 +37,7 @@ def main() -> int:
 
     Accepts a Wazuh JSON alert file, processes it,
     and optionally enables enrichment, SHA-256,
-    alert triage, and output export.
+    alert triage, operational logging, and output export.
     """
 
     parser = argparse.ArgumentParser(
@@ -65,9 +87,26 @@ def main() -> int:
         help="Output format for triage summary report ('markdown' or 'json', default: markdown).",
     )
 
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Enable verbose operational logging (INFO level).",
+    )
+
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Enable detailed diagnostic debug logging (DEBUG level).",
+    )
+
     args = parser.parse_args()
 
+    setup_logging(verbose=args.verbose, debug=args.debug)
+
     try:
+        logger.info(f"Target alert file: {args.input_file}")
+
         # Triage mode: filters alerts and generates aggregated summary report
         if args.triage:
             from soc_automation.triage import (
@@ -75,14 +114,19 @@ def main() -> int:
                 format_v07_context_markdown,
             )
 
+            logger.info(f"Triage mode active (min_level={args.min_level}, format={args.report_format})")
             input_path = Path(args.input_file)
             raw_bytes = input_path.read_bytes()
             sha256_hash = calculate_sha256(raw_bytes) if args.sha256 else None
+            if sha256_hash:
+                logger.debug(f"Calculated triage source SHA-256: {sha256_hash}")
+
             content = raw_bytes.decode("utf-8-sig")
             try:
                 data = json.loads(content)
                 alerts = data if isinstance(data, list) else [data]
             except json.JSONDecodeError:
+                logger.debug("Standard JSON parse failed; falling back to NDJSON line-by-line parsing")
                 alerts = []
                 for line_no, raw_line in enumerate(content.splitlines(), start=1):
                     stripped = raw_line.strip()
@@ -99,12 +143,16 @@ def main() -> int:
                 if not alerts:
                     raise json.JSONDecodeError("Empty NDJSON input", content, 0)
 
+            logger.debug(f"Loaded {len(alerts)} alert records for triage evaluation")
             triaged = filter_by_severity(alerts, min_level=args.min_level)
+            logger.info(f"Triage filter retained {len(triaged)} / {len(alerts)} alerts matching threshold >= {args.min_level}")
+
             v07_context = build_v07_triage_context(alerts)
             report = generate_summary_report(triaged, output_format=args.report_format)
 
             enrichment_records = []
             if args.enrich:
+                logger.debug(f"Enriching {len(triaged)} triaged alerts")
                 for item in triaged:
                     if not isinstance(item, dict):
                         continue
@@ -152,6 +200,7 @@ def main() -> int:
                     report_str + "\n",
                     encoding="utf-8",
                 )
+                logger.info(f"Triage report written to: {output_path}")
                 print("Successfully generated triage summary report.")
                 print(f"Output saved to: {output_path}")
             else:
@@ -160,12 +209,19 @@ def main() -> int:
             return 0
 
         # Normal mode: single alert ingestion & normalization pipeline
+        logger.info("Executing standard alert normalization pipeline")
+        if args.sha256:
+            logger.debug("Integrity hashing requested (SHA-256)")
+        if args.enrich:
+            logger.debug("Local dataset enrichment requested")
+
         # 1. Ingest and process the Wazuh alert
         result = ingest_wazuh_alert_file(
             file_path=args.input_file,
             include_sha256=args.sha256,
             include_enrichment=args.enrich,
         )
+        logger.info("Alert ingested, normalized, and investigation record built successfully")
 
         # 2. Convert the processed result into formatted JSON
         output_json = json.dumps(
@@ -189,7 +245,7 @@ def main() -> int:
                 output_json + "\n",
                 encoding="utf-8",
             )
-
+            logger.info(f"Normalized alert saved to: {output_path}")
             print("Successfully processed alert.")
             print(f"Output saved to: {output_path}")
 
@@ -206,6 +262,7 @@ def main() -> int:
         TypeError,
         ValueError,
     ) as error:
+        logger.error(f"Execution failed: {error}")
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
