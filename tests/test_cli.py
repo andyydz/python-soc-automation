@@ -351,7 +351,7 @@ def test_cli_triage_markdown_stdout(
     captured = capsys.readouterr()
 
     assert exit_code == 0
-    assert "Wazuh FIM Triage Summary Report" in captured.out
+    assert "Wazuh Alert Triage Summary Report" in captured.out
     assert "| `100003` | 8 | 1 |" in captured.out
     assert "`/home/sentinel-admin/test.txt`" in captured.out
     # Level 3 alert must be filtered out

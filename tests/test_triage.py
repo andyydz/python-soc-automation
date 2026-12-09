@@ -235,3 +235,14 @@ def test_malformed_and_mixed_records_in_summary_report():
     assert mixed["rules"]["UNKNOWN"]["count"] == 3
     assert mixed["rules"]["100002"]["count"] == 1
     assert mixed["rules"]["100002"]["affected_paths"] == ["/home/sentinel-admin/test.txt"]
+
+
+def test_summary_report_sorts_by_highest_severity_first():
+    """Verify summary rules are ordered by highest severity level descending."""
+    alerts = [
+        {"rule": {"id": "100110", "level": 12, "description": "Shell spawned"}},
+        {"rule": {"id": "100130", "level": 14, "description": "LSASS access"}},
+        {"rule": {"id": "100002", "level": 8, "description": "FIM modified"}},
+    ]
+    summary = generate_summary_report(alerts, output_format="dict")
+    assert list(summary["rules"].keys()) == ["100130", "100110", "100002"]

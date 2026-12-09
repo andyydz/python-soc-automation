@@ -196,7 +196,7 @@ def generate_summary_report(
             "rules": {},
         }
         if output_format == "markdown":
-            return "# Wazuh FIM Triage Summary Report\n\nNo matching alerts found."
+            return "# Wazuh Alert Triage Summary Report\n\nNo matching alerts found."
         if output_format == "json":
             return json.dumps(empty_summary, indent=2)
         return empty_summary
@@ -235,7 +235,11 @@ def generate_summary_report(
 
     # Prepare standard dictionary output
     formatted_rules: Dict[str, Any] = {}
-    for r_id, stats in aggregation.items():
+    sorted_rules = sorted(
+        aggregation.items(),
+        key=lambda item: (-item[1]["level"], -item[1]["frequency"], item[0]),
+    )
+    for r_id, stats in sorted_rules:
         formatted_rules[r_id] = {
             "level": stats["level"],
             "description": stats["description"],
@@ -260,7 +264,7 @@ def generate_summary_report(
 
     if output_format == "markdown":
         lines = [
-            "# Wazuh FIM Triage Summary Report",
+            "# Wazuh Alert Triage Summary Report",
             f"**Total Filtered Alerts:** {summary['total_alerts']} | **Unique Rules:** {summary['unique_rules']}",
             "",
             "| Rule ID | Level | Frequency | Description | Monitored Target Path(s) |",
