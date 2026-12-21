@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,8 @@ from soc_automation.enrichment.data_quality import (
 from soc_automation.enrichment.artifacts import (
     extract_artifacts,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def enrich_alert(
@@ -194,6 +197,14 @@ def enrich_alert(
             enrichment["status"] = "partial"
         else:
             enrichment["status"] = "unavailable"
+        logger.warning(
+            "Enrichment finished with status=%s for rule_id=%s (%d error(s))",
+            enrichment["status"],
+            rule_id,
+            len(errors),
+        )
+    else:
+        logger.debug("Enrichment completed for rule_id=%s", rule_id)
 
     enrichment["provenance"]["errors"] = errors
 

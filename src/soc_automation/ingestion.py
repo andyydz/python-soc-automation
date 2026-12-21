@@ -1,9 +1,12 @@
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
 from soc_automation.integrity import calculate_sha256
 from soc_automation.pipeline import process_wazuh_alert
+
+logger = logging.getLogger(__name__)
 
 
 def ingest_wazuh_alert_file(
@@ -41,6 +44,7 @@ def ingest_wazuh_alert_file(
     path = Path(file_path)
 
     # 3. Read the original file bytes once
+    logger.debug("Reading raw bytes from %s", path.name)
     raw_bytes = path.read_bytes()
 
     # 4. Calculate SHA-256 from the exact original bytes
@@ -48,6 +52,7 @@ def ingest_wazuh_alert_file(
 
     if include_sha256:
         sha256_hash = calculate_sha256(raw_bytes)
+        logger.debug("Computed input SHA-256 digest")
 
     # 5. Decode using UTF-8 with BOM support
     decoded_content = raw_bytes.decode("utf-8-sig")
@@ -62,6 +67,7 @@ def ingest_wazuh_alert_file(
         )
 
     # 8. Process the validated alert
+    logger.debug("Validated JSON alert object; forwarding to pipeline")
     return process_wazuh_alert(
         alert,
         sha256_hash=sha256_hash,

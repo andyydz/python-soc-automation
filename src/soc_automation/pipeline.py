@@ -1,9 +1,12 @@
+import logging
 from typing import Any
 
 from soc_automation.parser import parse_wazuh_alert
 from soc_automation.normalizer import normalize_timestamp
 from soc_automation.enrichment.engine import enrich_alert
 from soc_automation.investigation.builder import build_investigation
+
+logger = logging.getLogger(__name__)
 
 
 def process_wazuh_alert(
@@ -26,6 +29,7 @@ def process_wazuh_alert(
 
     # 2. Validate and extract alert information
     parsed_alert = parse_wazuh_alert(alert)
+    logger.debug("Parsed alert for rule_id=%s", parsed_alert["rule_id"])
 
     # 3. Normalize the original timestamp
     timestamp_result = normalize_timestamp(
@@ -79,6 +83,7 @@ def process_wazuh_alert(
 
     # 9. Optionally enrich the standardized alert
     if include_enrichment:
+        logger.debug("Invoking local enrichment engine")
 
         # The enrichment engine expects agent_name.
         # Adapt a copy without changing the public alert schema.
@@ -98,6 +103,7 @@ def process_wazuh_alert(
         result = enriched_result
 
     # 10. Build investigation-ready output
+    logger.debug("Building investigation record for rule_id=%s", parsed_alert["rule_id"])
     raw_agent = alert.get("agent") if isinstance(alert.get("agent"), dict) else {}
     raw_agent_id = raw_agent.get("id")
     raw_agent_ip = raw_agent.get("ip")

@@ -7,8 +7,11 @@ triage telemetry into structured analyst summaries (dictionary or Markdown).
 from __future__ import annotations
 
 import json
+import logging
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Union
+
+logger = logging.getLogger(__name__)
 
 
 def _extract_alert_data(alert: Any) -> Dict[str, Any]:
@@ -190,6 +193,7 @@ def generate_summary_report(
         Structured dictionary, JSON string, or formatted Markdown report.
     """
     if not isinstance(alerts, list) or len(alerts) == 0:
+        logger.debug("No alerts matched triage criteria; returning empty summary")
         empty_summary: Dict[str, Any] = {
             "total_alerts": 0,
             "unique_rules": 0,
@@ -252,6 +256,7 @@ def generate_summary_report(
             "last_seen": max(stats["timestamps"]) if stats["timestamps"] else "UNKNOWN",
         }
 
+    logger.debug("Aggregated %d alerts across %d unique rules", len(alerts), len(formatted_rules))
     summary: Dict[str, Any] = {
         "total_alerts": len(alerts),
         "unique_rules": len(formatted_rules),

@@ -2,6 +2,7 @@ import argparse
 import json
 import logging
 import sys
+import time
 from pathlib import Path
 
 from soc_automation.enrichment.engine import enrich_alert
@@ -12,8 +13,14 @@ from soc_automation.triage import filter_by_severity, generate_summary_report
 logger = logging.getLogger("soc_automation.cli")
 
 
+class UTCFormatter(logging.Formatter):
+    """Logging formatter that outputs timestamps in UTC."""
+
+    converter = time.gmtime
+
+
 def setup_logging(verbose: bool = False, debug: bool = False) -> None:
-    """Configure structured operational logging for the engine session."""
+    """Configure structured operational UTC logging for the engine session."""
     if debug:
         level = logging.DEBUG
     elif verbose:
@@ -23,11 +30,15 @@ def setup_logging(verbose: bool = False, debug: bool = False) -> None:
 
     root_logger = logging.getLogger()
     if not root_logger.handlers:
-        logging.basicConfig(
-            level=level,
-            format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-            datefmt="%Y-%m-%dT%H:%M:%SZ",
+        handler = logging.StreamHandler()
+        handler.setFormatter(
+            UTCFormatter(
+                fmt="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+                datefmt="%Y-%m-%dT%H:%M:%SZ",
+            )
         )
+        root_logger.addHandler(handler)
+        root_logger.setLevel(level)
     logging.getLogger("soc_automation").setLevel(level)
 
 
@@ -124,6 +135,10 @@ def main() -> int:
             content = raw_bytes.decode("utf-8-sig")
             try:
                 data = json.loads(content)
+                if not isinstance(data, (dict, list)):
+                    raise ValueError(
+                        "Triage input JSON must be an object or a list of objects."
+                    )
                 alerts = data if isinstance(data, list) else [data]
             except json.JSONDecodeError:
                 logger.debug("Standard JSON parse failed; falling back to NDJSON line-by-line parsing")
@@ -133,13 +148,18 @@ def main() -> int:
                     if not stripped:
                         continue
                     try:
-                        alerts.append(json.loads(stripped))
+                        parsed_line = json.loads(stripped)
                     except json.JSONDecodeError as line_err:
                         raise json.JSONDecodeError(
                             f"Line {line_no}: {line_err.msg}",
                             line_err.doc,
                             line_err.pos,
                         ) from line_err
+                    if not isinstance(parsed_line, dict):
+                        raise ValueError(
+                            f"Line {line_no}: NDJSON triage record must be a JSON object."
+                        )
+                    alerts.append(parsed_line)
                 if not alerts:
                     raise json.JSONDecodeError("Empty NDJSON input", content, 0)
 

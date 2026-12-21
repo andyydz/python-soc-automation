@@ -571,3 +571,59 @@ def test_cli_sysmon_sample_triage_and_enrichment(monkeypatch, capsys):
     assert all(e["status"] == "complete" for e in report["enrichments"])
     assert "C:\\Windows\\Temp\\lsass.dmp" in report["artifacts"]["file_paths"]
     assert "C:\\Windows\\System32\\lsass.exe" in report["artifacts"]["target_process_images"]
+
+
+def test_utc_log_formatter_uses_gmtime():
+    """Verify operational log formatter outputs true UTC timestamps regardless of local timezone."""
+    import logging
+    import time
+    from soc_automation.cli import UTCFormatter
+
+    assert UTCFormatter.converter is time.gmtime
+    formatter = UTCFormatter(fmt="%(asctime)s", datefmt="%Y-%m-%dT%H:%M:%SZ")
+    record = logging.LogRecord(
+        name="soc_automation.cli",
+        level=logging.INFO,
+        pathname=__file__,
+        lineno=1,
+        msg="utc test",
+        args=(),
+        exc_info=None,
+    )
+    record.created = 0.0
+    assert formatter.formatTime(record, datefmt="%Y-%m-%dT%H:%M:%SZ") == "1970-01-01T00:00:00Z"
+
+
+def test_cli_debug_emits_cross_module_logs(monkeypatch, caplog, sample_alert_file):
+    """Verify --debug captures operational logs from ingestion and pipeline modules."""
+    import logging
+
+    with caplog.at_level(logging.DEBUG):
+        exit_code = run_cli(
+            monkeypatch,
+            [str(sample_alert_file), "--debug"],
+        )
+    assert exit_code == 0
+    logger_names = {r.name for r in caplog.records}
+    assert "soc_automation.cli" in logger_names
+    assert "soc_automation.ingestion" in logger_names
+    assert "soc_automation.pipeline" in logger_names
+
+
+def test_cli_triage_rejects_primitive_root_and_non_object_ndjson(monkeypatch, capsys, tmp_path):
+    """Verify --triage fails cleanly with exit code 1 on non-object JSON/NDJSON inputs."""
+    primitive_file = tmp_path / "primitive.json"
+    primitive_file.write_text("123", encoding="utf-8")
+
+    exit_code_prim = run_cli(monkeypatch, [str(primitive_file), "--triage"])
+    captured_prim = capsys.readouterr()
+    assert exit_code_prim == 1
+    assert "Error:" in captured_prim.err
+
+    bad_ndjson = tmp_path / "bad_ndjson.json"
+    bad_ndjson.write_text('{"rule": {"id": "100003", "level": 8}}\n123\n', encoding="utf-8")
+
+    exit_code_ndjson = run_cli(monkeypatch, [str(bad_ndjson), "--triage"])
+    captured_ndjson = capsys.readouterr()
+    assert exit_code_ndjson == 1
+    assert "Error:" in captured_ndjson.err
