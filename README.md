@@ -88,13 +88,13 @@ src/soc_automation/
 └── investigation/
     └── builder.py
 
-tests/                  # 16 test_*.py modules
+tests/                  # 17 test_*.py modules
 docs/Readme.md
 ```
 
 ## Tests
 
-The `tests/` directory contains **16 `test_*.py` modules** with **164 top-level `def test_` functions** (**205 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
+The `tests/` directory contains **17 `test_*.py` modules** with **167 top-level `def test_` functions** (**208 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
 
 ## Documentation
 
@@ -114,7 +114,7 @@ Local MITRE ATT&CK mappings currently cover 8 validated SENTINEL rules (7 Window
 
 ## Relationship to SENTINEL
 
-[SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) is a separate repository: a virtual SOC lab built around Wazuh and Sysmon. This tool can process alert files exported from that kind of environment. The two are connected only through exported files.
+[SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) is a separate repository: a virtual SOC lab built around Wazuh and Sysmon. This tool can process alert files exported from that kind of environment. The two are connected only through exported files. Authentic sample exports are bundled in data/sample_logs/ and documented in docs/sentinel-integration.md.
 
 ## Author
 
