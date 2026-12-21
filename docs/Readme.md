@@ -10,6 +10,7 @@ This directory holds the technical documentation for Python SOC Automation Engin
 | [Integration Contract](integration-contract.md) | The reference for the normal-processing output schema (version `1.2`) and the CLI interface: accepted input, field definitions, nullability, enrichment and investigation structure, warnings and errors, and compatibility guidance. |
 | [Testing Strategy](testing.md) | How the automated test suite is organized and run, what each test module covers, and the limitations of the testing. |
 | [Sample Output](sample-output.md) | Example output for the engine's workflows. The examples are illustrative, not captured execution results. |
+| [MITRE Mapping Reference](mitre-mapping.md) | Validation of the 8 local MITRE ATT&CK rule mappings, detection evidence boundaries, and intentionally unmapped rules. |
 | [Development Log](development-log.md) | Record of the project's development history. |
 
 ## Where to start
@@ -20,6 +21,7 @@ This directory holds the technical documentation for Python SOC Automation Engin
 | Consume the engine's output or integrate with its CLI | [Integration Contract](integration-contract.md) |
 | Run or understand the tests | [Testing Strategy](testing.md) |
 | See what output looks like | [Sample Output](sample-output.md) |
+| Verify MITRE ATT&CK mappings and limitations | [MITRE Mapping Reference](mitre-mapping.md) |
 | Follow how the project developed | [Development Log](development-log.md) |
 
 ## Notes

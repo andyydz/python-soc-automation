@@ -237,7 +237,7 @@ The severity context accepts integer levels from 0 through 15. A value outside t
 
 ### MITRE ATT&CK dataset
 
-`data/mitre_attack.json` currently contains **ten** custom SENTINEL rule mappings: seven Windows Sysmon mappings (`100110`, `100111`, `100112`, `100120`, `100130`, `100131`, and `100140` from `"SENTINEL Sysmon Replay Rules"`) and three Linux FIM mappings (`100002`, `100003`, and `100004` from `"SENTINEL Linux FIM Rules"`). Each mapping contains technique IDs, tactic names, and its mapping source.
+`data/mitre_attack.json` currently contains **eight** validated SENTINEL rule mappings: seven Windows Sysmon replay rules (`100110`, `100111`, `100112`, `100120`, `100130`, `100131`, and `100140` from `"SENTINEL Sysmon Replay Rules"`) and correlated SSH brute-force rule `100201` (`"SENTINEL SSH Brute-Force Rules"`). Generic Linux FIM rules (`100002`–`100004`) and single SSH failure (`100200`) remain intentionally unmapped; see [MITRE Mapping Reference](mitre-mapping.md).
 
 - Lookups use only this local dataset.
 - A rule ID that is not in the dataset returns empty technique and tactic lists and a `null` mapping source. This is the expected result for most Wazuh rules.
@@ -447,7 +447,7 @@ Enrichment and SHA-256 are disabled. `enrichment` is absent, `processing.integri
 
 Only the sections that differ from the previous example are shown. For rule level 5, the severity context label is `"Medium"`, and `investigation.priority` is derived from it. The `severity_context` object shows its three keys. `rule_metadata` is shown as `null` for illustration, since its internal structure is not specified here, and the `enrichment` object includes placeholders where this contract does not specify the values.
 
-Rule `5710` is not one of the ten mapped rule IDs (section 8). The empty `techniques` and `tactics` lists and the `null` `mapping_source` are therefore the expected result for this particular example. They do not mean the MITRE dataset is empty. The `artifacts` lists are empty because the synthetic input contains no extractable artifact fields.
+Rule `5710` is not one of the eight mapped rule IDs (section 8). The empty `techniques` and `tactics` lists and the `null` `mapping_source` are therefore the expected result for this particular example. They do not mean the MITRE dataset is empty. The `artifacts` lists are empty because the synthetic input contains no extractable artifact fields.
 
 ```json
 {

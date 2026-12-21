@@ -429,16 +429,11 @@ def test_enrich_alert_includes_offline_artifacts(monkeypatch):
     )
 
 
-def test_enrich_sentinel_linux_fim_rules_complete():
-    """Verify repository datasets enrich SENTINEL Linux FIM rules 100002-100004 to complete."""
+def test_enrich_sentinel_linux_fim_rules_unmapped_mitre():
+    """Verify generic SENTINEL Linux FIM rules enrich metadata without forcing MITRE techniques."""
     from soc_automation.enrichment.engine import enrich_alert
 
-    expected = {
-        "100002": ("T1565.001", "Impact"),
-        "100003": ("T1105", "Command and Control"),
-        "100004": ("T1070.004", "Defense Evasion"),
-    }
-    for rule_id, (technique, tactic) in expected.items():
+    for rule_id in ("100002", "100003", "100004"):
         result = enrich_alert({
             "alert": {
                 "rule_id": rule_id,
@@ -449,6 +444,37 @@ def test_enrich_sentinel_linux_fim_rules_complete():
         })
         enrichment = result["enrichment"]
         assert enrichment["status"] == "complete"
+        assert enrichment["rule_metadata"]["rule_id"] == rule_id
         assert enrichment["severity_context"]["severity_label"] == "High"
-        assert technique in enrichment["mitre_attack"]["techniques"]
-        assert tactic in enrichment["mitre_attack"]["tactics"]
+        assert enrichment["mitre_attack"]["techniques"] == []
+        assert enrichment["mitre_attack"]["tactics"] == []
+        assert enrichment["mitre_attack"]["mapping_source"] is None
+
+
+def test_enrich_validated_sysmon_and_ssh_mitre_mappings():
+    """Verify validated MITRE ATT&CK mappings for Sysmon 100110/100120 and SSH 100200/100201."""
+    from soc_automation.enrichment.engine import enrich_alert
+
+    res_100110 = enrich_alert({
+        "alert": {"rule_id": "100110", "severity": 12, "agent_name": "SENTINEL-WIN01", "description": "Shell"}
+    })["enrichment"]["mitre_attack"]
+    assert res_100110["techniques"] == ["T1059.003", "T1059.001"]
+    assert res_100110["tactics"] == ["Execution"]
+
+    res_100120 = enrich_alert({
+        "alert": {"rule_id": "100120", "severity": 8, "agent_name": "SENTINEL-WIN01", "description": "PS outbound"}
+    })["enrichment"]["mitre_attack"]
+    assert res_100120["techniques"] == ["T1059.001"]
+    assert "T1105" not in res_100120["techniques"]
+
+    res_100201 = enrich_alert({
+        "alert": {"rule_id": "100201", "severity": 10, "agent_name": "sentinel-linux01", "description": "SSH BF"}
+    })["enrichment"]["mitre_attack"]
+    assert res_100201["techniques"] == ["T1110.001"]
+    assert res_100201["tactics"] == ["Credential Access"]
+
+    res_100200 = enrich_alert({
+        "alert": {"rule_id": "100200", "severity": 5, "agent_name": "sentinel-linux01", "description": "SSH fail"}
+    })["enrichment"]["mitre_attack"]
+    assert res_100200["techniques"] == []
+    assert res_100200["mapping_source"] is None

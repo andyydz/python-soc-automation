@@ -30,7 +30,7 @@ It complements [SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) through e
 
 - Wazuh rule metadata
 - Engine-defined severity context
-- Local MITRE ATT&CK lookup (10 custom SENTINEL rule mappings: 7 Windows Sysmon + 3 Linux FIM)
+- Local MITRE ATT&CK lookup (8 validated SENTINEL rule mappings: 7 Windows Sysmon + 1 SSH brute-force rule; see [`docs/mitre-mapping.md`](docs/mitre-mapping.md))
 - Data-quality checks
 - Provenance information
 - Artifact extraction: file paths, process images, target process images, and IP addresses
@@ -94,7 +94,7 @@ docs/Readme.md
 
 ## Tests
 
-The `tests/` directory contains **16 `test_*.py` modules** with **163 top-level `def test_` functions** (**204 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
+The `tests/` directory contains **16 `test_*.py` modules** with **164 top-level `def test_` functions** (**205 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
 
 ## Documentation
 
@@ -110,7 +110,7 @@ This project is intentionally limited. It does **not** provide:
 - A full case-management system
 - A dedicated cross-event correlation engine
 
-Local MITRE ATT&CK mappings currently cover 10 custom SENTINEL rules (7 Windows Sysmon + 3 Linux FIM). They are not comprehensive.
+Local MITRE ATT&CK mappings currently cover 8 validated SENTINEL rules (7 Windows Sysmon + 1 correlated SSH brute-force rule). Generic `/home/` Linux FIM alerts and single SSH failures remain intentionally unmapped to avoid false attribution; see [`docs/mitre-mapping.md`](docs/mitre-mapping.md).
 
 ## Relationship to SENTINEL
 
