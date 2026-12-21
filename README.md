@@ -49,6 +49,19 @@ It complements [SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) through e
 
 - Standard Python `logging` integration with `-v` / `--verbose` (`INFO`) and `--debug` (`DEBUG`) diagnostic flags
 
+## Installation and Quick Start
+
+Requires Python 3.10+ (zero third-party runtime dependencies).
+
+```bash
+git clone https://github.com/andyydz/python-soc-automation.git
+cd python-soc-automation
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m pip install pytest
+```
+
 ## CLI Flags
 
 | Flag | Purpose |
@@ -61,6 +74,25 @@ It complements [SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) through e
 | `--report-format markdown\|json` | Choose the triage report format (default: `markdown`) |
 | `-v`, `--verbose` | Enable operational `INFO` logging |
 | `--debug` | Enable diagnostic `DEBUG` logging |
+
+### Example Commands
+
+```bash
+# Single-alert Linux FIM normalization (Schema v1.2 + SHA-256 + enrichment)
+soc-automation data/sample_logs/sentinel_fim_creation.json --sha256 --enrich
+
+# Batch Windows Sysmon replay triage (NDJSON + MITRE ATT&CK + SHA-256)
+soc-automation data/sample_logs/sentinel_sysmon_replay.ndjson --triage --enrich --sha256
+
+# Batch SSH brute-force triage (IP grouping + T1110.001)
+soc-automation data/sample_logs/sentinel_ssh_bruteforce.ndjson --triage --min-level 5 --enrich --report-format json
+
+# Enable operational UTC INFO logging (-v) or DEBUG diagnostics (--debug)
+soc-automation data/sample_logs/sentinel_sysmon_replay.ndjson --triage -v
+
+# Run the automated test suite
+python -m pytest -v
+```
 
 ## Repository Structure
 
@@ -115,6 +147,12 @@ Local MITRE ATT&CK mappings currently cover 8 validated SENTINEL rules (7 Window
 ## Relationship to SENTINEL
 
 [SENTINEL](https://github.com/andyydz/Sentinel-SOC-Lab) is a separate repository: a virtual SOC lab built around Wazuh and Sysmon. This tool can process alert files exported from that kind of environment. The two are connected only through exported files. Authentic sample exports are bundled in data/sample_logs/ and documented in docs/sentinel-integration.md.
+
+## Future Roadmap
+
+- Optional live Wazuh Indexer / API alert retrieval (deferred; file-based offline mode remains primary)
+- Additional SIEM log format adapters
+- Additional evidence-backed MITRE ATT&CK mappings as new detections are validated
 
 ## Author
 
