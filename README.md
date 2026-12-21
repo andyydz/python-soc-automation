@@ -94,7 +94,7 @@ docs/Readme.md
 
 ## Tests
 
-The `tests/` directory contains **16 `test_*.py` modules** with **160 top-level `def test_` functions** (**201 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
+The `tests/` directory contains **16 `test_*.py` modules** with **163 top-level `def test_` functions** (**204 collected items** including parametrized tests, verified passing locally via `PYTHONPATH=src python3 -m pytest`).
 
 ## Documentation
 
